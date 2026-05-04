@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0F1F3D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Эд Мөрийн Баримт">
+<title>Эд Мөрийн Баримт Бүртгэл</title>
+<link rel="manifest" href="#" id="manifest-link">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --navy:#0F1F3D;--blue:#1A3A6B;--accent:#4A90D9;--gold:#F5A623;
+  --danger:#E24B4A;--success:#1D9E75;--bg:#F4F7FB;--card:#FFFFFF;
+  --text:#1A2B3C;--muted:#7A92A8;--border:#D0DFF0;--radius:12px;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+}
+body{font-family:-apple-system,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;overflow-x:hidden}
+nav{background:var(--navy);padding:calc(var(--safe-top) + 12px) 16px 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+.nav-back{background:rgba(255,255,255,0.12);border:none;color:#fff;width:36px;height:36px;border-radius:8px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.nav-title{color:#fff;font-size:16px;font-weight:600;flex:1}
+.nav-count{background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;min-width:24px;text-align:center}
+.tabs{display:flex;background:var(--navy);padding:0 16px 12px;gap:8px}
+.tab{flex:1;padding:8px 4px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.tab.active{background:var(--accent);color:#fff}
+.tab:not(.active){background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.7)}
+main{padding:16px;padding-bottom:calc(var(--safe-bottom) + 80px);max-width:480px;margin:0 auto}
+.screen{display:none}.screen.active{display:block}
+.card{background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:16px;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card-title-icon{width:28px;height:28px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;flex-shrink:0}
+.field{margin-bottom:12px}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;color:var(--text);background:#fff;font-family:inherit;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,144,217,0.15)}
+textarea{resize:vertical;min-height:80px;line-height:1.5}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A92A8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.photo-thumb{aspect-ratio:1;border-radius:8px;overflow:hidden;position:relative;background:var(--bg);border:1px dashed var(--border)}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-thumb .del-btn{position:absolute;top:4px;right:4px;background:rgba(226,75,74,0.9);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.photo-add{aspect-ratio:1;border-radius:8px;background:rgba(74,144,217,0.08);border:1.5px dashed var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:var(--accent)}
+.photo-add-icon{font-size:24px;line-height:1}
+.photo-add-text{font-size:11px;font-weight:600}
+#photo-input{display:none}
+.btn{width:100%;padding:14px;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:active{background:var(--blue);transform:scale(0.98)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-outline{background:transparent;color:var(--navy);border:1.5px solid var(--border)}
+.btn-sm{padding:8px 14px;font-size:13px;width:auto;border-radius:8px}
+.btn-export{background:var(--gold);color:#412402}
+.record-card{background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s}
+.record-card:active{border-color:var(--accent);background:#f8fbff}
+.record-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.record-id{font-size:13px;font-weight:700;color:var(--navy)}
+.record-date{font-size:11px;color:var(--muted)}
+.record-info{font-size:13px;color:var(--text);margin-bottom:4px}
+.record-sub{font-size:12px;color:var(--muted)}
+.record-photos{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.record-photos img{width:48px;height:48px;border-radius:6px;object-fit:cover;border:1px solid var(--border)}
+.more-badge{width:48px;height:48px;border-radius:6px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-blue{background:#E6F1FB;color:#0C447C}
+.badge-gold{background:#FAEEDA;color:#633806}
+.badge-green{background:#EAF3DE;color:#27500A}
+.badge-red{background:#FCEBEB;color:#791F1F}
+.badge-purple{background:#EEEDFE;color:#3C3489}
+.badge-gray{background:#F1EFE8;color:#444441}
+/* Transfer modal */
+.modal-bg{position:fixed;inset:0;background:rgba(15,31,61,0.55);z-index:300;display:flex;align-items:flex-end;justify-content:center}
+.modal-box{background:var(--card);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 16px calc(var(--safe-bottom) + 20px)}
+.modal-title{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.modal-sub{font-size:12px;color:var(--muted);margin-bottom:16px}
+.transfer-opt{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:10px;border:1.5px solid var(--border);margin-bottom:8px;cursor:pointer;transition:border-color .15s,background .15s}
+.transfer-opt:active{background:var(--bg)}
+.transfer-opt.selected{border-color:var(--accent);background:#f0f7ff}
+.transfer-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.transfer-label{font-size:14px;font-weight:600;color:var(--text)}
+.transfer-desc{font-size:11px;color:var(--muted);margin-top:1px}
+.empty{text-align:center;padding:48px 24px}
+.empty-icon{font-size:48px;margin-bottom:12px;opacity:.3}
+.empty-text{font-size:15px;color:var(--muted);margin-bottom:4px}
+.empty-sub{font-size:13px;color:var(--border)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat-card{background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:14px}
+.stat-num{font-size:28px;font-weight:700;color:var(--navy)}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.btn-row{display:flex;gap:8px;margin-bottom:12px}
+.detail-img-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.detail-img-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer}
+.detail-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:0.5px solid var(--border);gap:12px}
+.detail-row:last-child{border-bottom:none}
+.detail-label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px;flex-shrink:0}
+.detail-val{font-size:14px;color:var(--text);text-align:right;word-break:break-word}
+.search-bar{background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--text);width:100%;margin-bottom:12px;font-family:inherit}
+.search-bar:focus{outline:none;border-color:var(--accent)}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:999;display:none;align-items:center;justify-content:center;padding:20px}
+.lightbox.open{display:flex}
+.lightbox img{max-width:100%;max-height:90dvh;border-radius:8px;object-fit:contain}
+.lightbox-close{position:fixed;top:calc(var(--safe-top) + 12px);right:16px;background:rgba(255,255,255,0.15);border:none;color:#fff;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.toast{position:fixed;bottom:calc(var(--safe-bottom) + 90px);left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+/* Storage meter */
+.storage-bar-wrap{background:var(--bg);border-radius:6px;height:8px;overflow:hidden;margin-top:6px}
+.storage-bar{height:8px;border-radius:6px;background:var(--accent);transition:width .4s}
+.storage-bar.warn{background:var(--gold)}
+.storage-bar.danger{background:var(--danger)}
+/* Processing overlay */
+.processing{position:fixed;inset:0;background:rgba(15,31,61,0.7);z-index:500;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.processing.show{display:flex}
+.processing-text{color:#fff;font-size:14px;font-weight:600}
+.spinner{width:40px;height:40px;border:3px solid rgba(255,255,255,0.2);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<nav id="main-nav">
+  <div class="nav-title">&#128196; Эд Мөрийн Баримт</div>
+  <div class="nav-count" id="total-count">0</div>
+</nav>
+<div class="tabs" id="main-tabs">
+  <button class="tab active" onclick="switchTab('list')">Жагсаалт</button>
+  <button class="tab" onclick="switchTab('add')">+ Бүртгэх</button>
+  <button class="tab" onclick="switchTab('stats')">Тайлан</button>
+</div>
+
+<main>
+<!-- LIST -->
+<div class="screen active" id="screen-list">
+  <input class="search-bar" type="search" placeholder="&#128269; Хэргийн №, мөрдөгчөөр хайх..." id="search-input" oninput="renderList()">
+  <div id="records-list"></div>
+</div>
+
+<!-- ADD -->
+<div class="screen" id="screen-add">
+  <div class="card">
+    <div class="card-title"><div class="card-title-icon">&#128196;</div>Хэргийн мэдээлэл</div>
+    <div class="field"><label>Хэргийн дугаар *</label><input type="text" id="f-case-num" placeholder="0000223100372" inputmode="text"></div>
+
+    <div class="field"><label>Зүйл, хэсэг</label><input type="text" id="f-article" placeholder="жш: 17.1.2 Хулгайлах - Хүнд"></div>
+    <div class="field"><label>Хэргийн товч агуулга</label><textarea id="f-summary" placeholder="Хэргийн товч тайлбар..."></textarea></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><div class="card-title-icon" style="background:#1A3A6B">&#128100;</div>Мөрдөгчийн мэдээлэл</div>
+    <div class="field"><label>Овог нэр *</label><input type="text" id="f-inv-name" placeholder="Д.Баатар"></div>
+    <div class="field"><label>Цол, албан тушаал</label><input type="text" id="f-inv-rank" placeholder="Ахлах дэслэгч, мөрдөгч"></div>
+    <div class="field"><label>Хариуцсан алба</label>
+      <select id="f-inv-dept">
+        <option value="">— Алба сонгох —</option>
+        <option>Эрүүгийн алба</option>
+        <option>Мөрдөн байцаах алба</option>
+        <option>Хэв журмын алба</option>
+        <option>Хэрэг бүртгэх алба</option>
+        <option>Нийтийн хэв журам хамгаалах алба</option>
+      </select>
+    </div>
+    <div class="field"><label>Утас</label><input type="tel" id="f-inv-phone" placeholder="99001234" inputmode="tel"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><div class="card-title-icon" style="background:#1D9E75">&#128247;</div>Эд мөрийн баримт</div>
+
+    <div class="field"><label>Эд мөрийн баримтын тодорхойлолт</label><textarea id="f-desc" placeholder="Эд зүйлийн төрөл, өнгө, хэмжээ, тоо..."></textarea></div>
+    <div class="field"><label>Дугаар / Серийн №</label><input type="text" id="f-serial" placeholder="Серийн дугаар эсвэл шошго..."></div>
+    <label style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Зургууд <span style="font-weight:400;text-transform:none;color:var(--accent)" id="photo-quality-label">(Жижиг чанар • ~150KB)</span></label>
+    <div class="photo-grid" id="photo-grid">
+      <div class="photo-add" onclick="document.getElementById('photo-input').click()">
+        <div class="photo-add-icon">+</div>
+        <div class="photo-add-text">Зураг нэмэх</div>
+      </div>
+    </div>
+    <input type="file" id="photo-input" accept="image/*" capture="environment" multiple onchange="addPhotos(this)">
+    <!-- Storage meter -->
+    <div style="margin-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-size:11px;color:var(--muted)">Санах ойн ашиглалт</span>
+        <span style="font-size:11px;font-weight:600;color:var(--muted)" id="storage-text">0KB / ~4MB</span>
+      </div>
+      <div class="storage-bar-wrap"><div class="storage-bar" id="storage-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><div class="card-title-icon" style="background:#854F0B">&#128203;</div>Нэмэлт тэмдэглэл</div>
+    <div class="field"><label>Тэмдэглэл</label><textarea id="f-notes" placeholder="Нэмэлт мэдээлэл..."></textarea></div>
+
+  </div>
+  <button class="btn btn-primary" onclick="saveRecord()" style="margin-bottom:8px">&#128190; Бүртгэл хадгалах</button>
+  <button class="btn btn-outline" onclick="clearForm()">Арилгах</button>
+</div>
+
+<!-- STATS -->
+<div class="screen" id="screen-stats">
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-num" id="stat-total">0</div><div class="stat-lbl">Нийт бүртгэл</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-photos">0</div><div class="stat-lbl">Нийт зураг</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-cases">0</div><div class="stat-lbl">Хэрэг</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-inv">0</div><div class="stat-lbl">Мөрдөгч</div></div>
+  </div>
+  <!-- Storage usage in stats -->
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-title"><div class="card-title-icon" style="background:var(--muted)">&#128190;</div>Санах ойн ашиглалт</div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+      <span style="font-size:13px;color:var(--text)" id="stats-storage-used">0KB</span>
+      <span style="font-size:13px;color:var(--muted)">~4MB боломжтой</span>
+    </div>
+    <div class="storage-bar-wrap" style="height:10px"><div class="storage-bar" id="stats-storage-bar" style="width:0%;height:10px;border-radius:6px"></div></div>
+    <div style="margin-top:8px;font-size:11px;color:var(--muted)">localStorage дахь хязгаар iOS Safari дээр ~5MB байдаг. Зургийг жижигрүүлж хадгалснаар илүү олон бүртгэл нэмэх боломжтой.</div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-export btn-sm" onclick="exportXLSX()" style="flex:1">&#128229; Excel (.xlsx) татах</button>
+    <button class="btn btn-outline btn-sm" onclick="exportJSON()" style="flex:1;color:var(--navy)">&#128196; JSON</button>
+  </div>
+  <div id="stats-detail"></div>
+</div>
+
+<!-- DETAIL -->
+<div class="screen" id="screen-detail">
+  <div id="detail-content"></div>
+</div>
+</main>
+<div id="transfer-modal" style="display:none;position:fixed;inset:0;z-index:300">
+  <div class="modal-bg" onclick="closeTransferModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">&#128666; Шилжүүлэх</div>
+      <div class="modal-sub" id="modal-case-num"></div>
+      <div id="transfer-opts">
+        <div class="transfer-opt" onclick="selectTransfer('Шүүхэд шилжүүлсэн')" id="opt-0">
+          <div class="transfer-icon" style="background:#EAF3DE">&#9878;</div>
+          <div><div class="transfer-label">Шүүхэд шилжүүлсэн</div><div class="transfer-desc">Шүүхийн хэрэгт нотлох баримт болгон шилжүүлсэн</div></div>
+        </div>
+        <div class="transfer-opt" onclick="selectTransfer('Прокурорын зөвшөөрлөөр устгасан')" id="opt-1">
+          <div class="transfer-icon" style="background:#FCEBEB">&#128465;</div>
+          <div><div class="transfer-label">Прокурорын зөвшөөрлөөр устгасан</div><div class="transfer-desc">Хуулийн дагуу устгах шийдвэр гарсан</div></div>
+        </div>
+        <div class="transfer-opt" onclick="selectTransfer('Оролцогчид өгсөн')" id="opt-2">
+          <div class="transfer-icon" style="background:#E6F1FB">&#128100;</div>
+          <div><div class="transfer-label">Оролцогчид өгсөн</div><div class="transfer-desc">Хохирогч буюу эзэмшигчид буцааж өгсөн</div></div>
+        </div>
+        <div class="transfer-opt" onclick="selectTransfer('Бусад байгууллагад шилжүүлсэн')" id="opt-3">
+          <div class="transfer-icon" style="background:#EEEDFE">&#127968;</div>
+          <div><div class="transfer-label">Бусад байгууллагад шилжүүлсэн</div><div class="transfer-desc">Өөр байгууллага, нэгжид шилжүүлсэн</div></div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label>Тэмдэглэл (заавал биш)</label>
+        <textarea id="transfer-note" placeholder="Шилжүүлэлттэй холбоотой нэмэлт мэдээлэл..." style="min-height:60px"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="saveTransfer()" style="margin-bottom:8px">Хадгалах</button>
+      <button class="btn btn-outline" onclick="closeTransferModal()">Болих</button>
+    </div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">&#10005;</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+<div class="processing" id="processing">
+  <div class="spinner"></div>
+  <div class="processing-text" id="processing-text">Зураг боловсруулж байна...</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DB_KEY='emb_v3';
+const IMG_MAX_W=800, IMG_MAX_H=800, IMG_QUALITY=0.52;
+const STORAGE_LIMIT=4*1024*1024;
+
+let records=JSON.parse(localStorage.getItem(DB_KEY)||'[]');
+let editPhotos=[];
+
+function save(){
+  try{
+    localStorage.setItem(DB_KEY,JSON.stringify(records));
+  }catch(e){
+    showToast('Санах ой дүүрлээ! Хуучин бүртгэл устгана уу');
+  }
+  updateCount();updateStorageMeter();
+}
+function updateCount(){document.getElementById('total-count').textContent=records.length}
+
+function getStorageUsed(){
+  try{const d=localStorage.getItem(DB_KEY)||'';return new Blob([d]).size}catch(e){return 0}
+}
+function fmtSize(b){if(b<1024)return b+'B';if(b<1048576)return(b/1024).toFixed(0)+'KB';return(b/1048576).toFixed(1)+'MB'}
+
+function updateStorageMeter(){
+  const used=getStorageUsed();
+  const pct=Math.min(100,Math.round(used/STORAGE_LIMIT*100));
+  const bar=document.getElementById('storage-bar');
+  const txt=document.getElementById('storage-text');
+  if(bar){bar.style.width=pct+'%';bar.className='storage-bar'+(pct>85?' danger':pct>65?' warn':'')}
+  if(txt)txt.textContent=fmtSize(used)+' / ~4MB';
+  const sb=document.getElementById('stats-storage-bar');
+  const su=document.getElementById('stats-storage-used');
+  if(sb){sb.style.width=pct+'%';sb.className='storage-bar'+(pct>85?' danger':pct>65?' warn':'');}
+  if(su)su.textContent=fmtSize(used)+' ашиглагдаж байна';
+}
+
+function compressImage(file){
+  return new Promise(resolve=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const img=new Image();
+      img.onload=()=>{
+        let w=img.width,h=img.height;
+        const ratio=Math.min(IMG_MAX_W/w,IMG_MAX_H/h,1);
+        w=Math.round(w*ratio);h=Math.round(h*ratio);
+        const canvas=document.createElement('canvas');
+        canvas.width=w;canvas.height=h;
+        const ctx=canvas.getContext('2d');
+        ctx.drawImage(img,0,0,w,h);
+        resolve(canvas.toDataURL('image/jpeg',IMG_QUALITY));
+      };
+      img.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function addPhotos(input){
+  const files=Array.from(input.files);
+  if(!files.length)return;
+  showProcessing(`0 / ${files.length} зураг боловсруулж байна...`);
+  for(let i=0;i<files.length;i++){
+    document.getElementById('processing-text').textContent=`${i+1} / ${files.length} зураг боловсруулж байна...`;
+    const compressed=await compressImage(files[i]);
+    editPhotos.push(compressed);
+    renderPhotoGrid();
+  }
+  hideProcessing();
+  updateStorageMeter();
+  input.value='';
+}
+
+function showProcessing(t){document.getElementById('processing-text').textContent=t;document.getElementById('processing').classList.add('show')}
+function hideProcessing(){document.getElementById('processing').classList.remove('show')}
+
+function renderPhotoGrid(){
+  const grid=document.getElementById('photo-grid');
+  if(!grid)return;
+  grid.innerHTML=editPhotos.map((p,i)=>`
+    <div class="photo-thumb">
+      <img src="${p}" loading="lazy">
+      <button class="del-btn" onclick="removePhoto(${i})">&#10005;</button>
+    </div>
+  `).join('')+`
+    <div class="photo-add" onclick="document.getElementById('photo-input').click()">
+      <div class="photo-add-icon">+</div>
+      <div class="photo-add-text">Нэмэх</div>
+    </div>`;
+}
+function removePhoto(i){editPhotos.splice(i,1);renderPhotoGrid();updateStorageMeter()}
+
+function gv(id){return(document.getElementById(id)||{}).value||''}
+
+function saveRecord(){
+  const caseNum=gv('f-case-num').trim();
+  const invName=gv('f-inv-name').trim();
+  if(!caseNum){alert('Хэргийн дугаар оруулна уу!');document.getElementById('f-case-num').focus();return}
+  if(!invName){alert('Мөрдөгчийн нэр оруулна уу!');document.getElementById('f-inv-name').focus();return}
+  const used=getStorageUsed();
+  const photoSize=editPhotos.reduce((s,p)=>s+p.length,0)*0.75;
+  if(used+photoSize>STORAGE_LIMIT*0.95){
+    if(!confirm('Санах ой 95% дүүрлээ. Зургийг хадгалахгүйгээр үргэлжлүүлэх үү?'))return;
+    editPhotos=[];
+  }
+  const r={
+    id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    caseNum,invName,
+    caseDate:'',article:gv('f-article'),summary:gv('f-summary'),
+    invRank:gv('f-inv-rank'),invDept:gv('f-inv-dept'),invPhone:gv('f-inv-phone'),
+    location:'',foundDt:'',desc:gv('f-desc'),
+    serial:gv('f-serial'),notes:gv('f-notes'),storage:'',
+    photos:[...editPhotos],createdAt:Date.now()
+  };
+  records.push(r);
+  save();clearForm();switchTab('list');
+  showToast('Бүртгэл хадгалагдлаа ✓');
+}
+
+function clearForm(){
+  ['f-case-num','f-article','f-summary','f-inv-name','f-inv-rank',
+   'f-inv-phone','f-desc','f-serial','f-notes'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+  document.getElementById('f-inv-dept').selectedIndex=0;
+  editPhotos=[];renderPhotoGrid();updateStorageMeter();
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['list','add','stats'][i]===tab));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+tab).classList.add('active');
+  document.getElementById('main-nav').innerHTML=`<div class="nav-title">&#128196; Эд Мөрийн Баримт</div><div class="nav-count" id="total-count">${records.length}</div>`;
+  document.getElementById('main-tabs').style.display='flex';
+  if(tab==='list')renderList();
+  if(tab==='stats'){renderStats();updateStorageMeter();}
+  if(tab==='add')updateStorageMeter();
+}
+
+function renderList(){
+  const q=(document.getElementById('search-input').value||'').toLowerCase();
+  const filtered=records.filter(r=>
+    (r.caseNum||'').toLowerCase().includes(q)||
+    (r.invName||'').toLowerCase().includes(q)||
+    (r.invDept||'').toLowerCase().includes(q)||
+    (r.article||'').toLowerCase().includes(q)||
+    (r.desc||'').toLowerCase().includes(q)
+  );
+  const el=document.getElementById('records-list');
+  if(!filtered.length){
+    el.innerHTML=`<div class="empty"><div class="empty-icon">&#128196;</div><div class="empty-text">${records.length?'Илэрц олдсонгүй':'Бүртгэл байхгүй байна'}</div><div class="empty-sub">+ Бүртгэх таб дээр дарж нэмнэ үү</div></div>`;
+    return;
+  }
+  el.innerHTML=[...filtered].reverse().map(r=>{
+    const photos=r.photos||[];
+    const transferBadge=r.transfer?`<span class="badge ${transferBadgeClass(r.transfer)}" style="margin-top:6px;display:inline-flex">${r.transfer}</span>`:'';
+    const photoHtml=photos.length?`<div class="record-photos">
+      ${photos.slice(0,4).map(p=>`<img src="${p}" loading="lazy">`).join('')}
+      ${photos.length>4?`<div class="more-badge">+${photos.length-4}</div>`:''}
+    </div>`:'';
+    return`<div class="record-card" onclick="showDetail('${r.id}')">
+      <div class="record-header">
+        <div class="record-id">&#128196; ${r.caseNum||'Дугааргүй'}</div>
+        <div class="record-date">${r.caseDate||''}</div>
+      </div>
+      <div class="record-info">&#128100; ${r.invName||'—'} <span style="color:var(--muted);font-size:12px">${r.invRank?'· '+r.invRank:''}</span></div>
+      <div class="record-sub">${r.invDept||''} ${r.article?'· '+r.article.substring(0,30):''}</div>
+      ${r.desc?`<div class="record-sub" style="margin-top:4px;color:var(--text);font-size:13px">${r.desc.substring(0,80)}${r.desc.length>80?'...':''}</div>`:''}
+      ${transferBadge}
+      ${photoHtml}
+    </div>`;
+  }).join('');
+}
+
+function showDetail(id){
+  const r=records.find(x=>x.id===id);if(!r)return;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-detail').classList.add('active');
+  document.getElementById('main-tabs').style.display='none';
+  document.getElementById('main-nav').innerHTML=`
+    <button class="nav-back" onclick="backToList()">&#8592;</button>
+    <div class="nav-title" style="font-size:14px">${r.caseNum}</div>
+    <button class="btn btn-sm btn-danger" onclick="deleteRecord('${r.id}')" style="padding:6px 12px;font-size:12px">Устгах</button>`;
+  const photos=r.photos||[];
+  document.getElementById('detail-content').innerHTML=`
+    ${photos.length?`<div class="card"><div class="card-title"><div class="card-title-icon">&#128247;</div>Зургууд (${photos.length})</div><div class="detail-img-grid">
+      ${photos.map(p=>`<img src="${p}" onclick="openLightbox('${p}')" loading="lazy">`).join('')}
+    </div></div>`:''}
+    <div class="card">
+      <div class="card-title"><div class="card-title-icon">&#128196;</div>Хэргийн мэдээлэл</div>
+      <div class="detail-row"><div class="detail-label">Хэргийн №</div><div class="detail-val" style="font-weight:700;color:var(--navy)">${r.caseNum||'—'}</div></div>
+      <div class="detail-row"><div class="detail-label">Огноо</div><div class="detail-val">${r.caseDate||'—'}</div></div>
+      <div class="detail-row"><div class="detail-label">Зүйл</div><div class="detail-val">${r.article||'—'}</div></div>
+      <div class="detail-row"><div class="detail-label">Агуулга</div><div class="detail-val">${r.summary||'—'}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="card-title-icon" style="background:#1A3A6B">&#128100;</div>Мөрдөгч</div>
+      <div class="detail-row"><div class="detail-label">Нэр</div><div class="detail-val" style="font-weight:600">${r.invName||'—'}</div></div>
+      <div class="detail-row"><div class="detail-label">Цол</div><div class="detail-val">${r.invRank||'—'}</div></div>
+      <div class="detail-row"><div class="detail-label">Алба</div><div class="detail-val">${r.invDept||'—'}</div></div>
+      <div class="detail-row"><div class="detail-label">Утас</div><div class="detail-val">${r.invPhone?`<a href="tel:${r.invPhone}" style="color:var(--accent)">${r.invPhone}</a>`:'—'}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="card-title-icon" style="background:#1D9E75">&#128204;</div>Олдсон газар</div>
+      <div class="detail-row"><div class="detail-label">Газар</div><div class="detail-val">${r.location||'—'}</div></div>
+      <div class="detail-row"><div class="detail-label">Олдсон цаг</div><div class="detail-val">${r.foundDt||'—'}</div></div>
+      <div class="detail-row"><div class="detail-label">Тодорхойлолт</div><div class="detail-val">${r.desc||'—'}</div></div>
+      <div class="detail-row"><div class="detail-label">Серийн №</div><div class="detail-val">${r.serial||'—'}</div></div>
+      <div class="detail-row"><div class="detail-label">Хадгалалт</div><div class="detail-val">${r.storage||'—'}</div></div>
+    </div>
+    ${r.notes?`<div class="card"><div class="card-title"><div class="card-title-icon" style="background:#854F0B">&#128203;</div>Тэмдэглэл</div><p style="font-size:14px;line-height:1.6">${r.notes}</p></div>`:''}
+    <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:8px">Бүртгэсэн: ${new Date(r.createdAt).toLocaleString('mn-MN')}</div>
+    ${r.transfer?`<div class="card" style="border:1.5px solid var(--border)">
+      <div class="card-title"><div class="card-title-icon" style="background:#534AB7">&#128666;</div>Шилжүүлсэн мэдээлэл</div>
+      <div class="detail-row"><div class="detail-label">Төрөл</div><div class="detail-val"><span class="badge ${transferBadgeClass(r.transfer)}">${r.transfer}</span></div></div>
+      <div class="detail-row"><div class="detail-label">Огноо</div><div class="detail-val">${r.transferDate||'—'}</div></div>
+      ${r.transferNote?`<div class="detail-row"><div class="detail-label">Тэмдэглэл</div><div class="detail-val">${r.transferNote}</div></div>`:''}
+    </div>`:''}
+    <button class="btn" style="background:#534AB7;color:#fff;margin-bottom:8px" onclick="openTransferModal('${r.id}')">&#128666; ${r.transfer?'Шилжүүлэлт засах':'Шилжүүлэх'}</button>
+    <button class="btn btn-outline" onclick="backToList()" style="margin-bottom:8px">&#8592; Буцах</button>`;
+}
+
+function backToList(){
+  document.getElementById('main-nav').innerHTML=`<div class="nav-title">&#128196; Эд Мөрийн Баримт</div><div class="nav-count" id="total-count">${records.length}</div>`;
+  document.getElementById('main-tabs').style.display='flex';
+  switchTab('list');
+}
+
+function deleteRecord(id){
+  if(!confirm('Энэ бүртгэлийг устгах уу?'))return;
+  records=records.filter(r=>r.id!==id);
+  save();backToList();showToast('Устгагдлаа');
+}
+
+function renderStats(){
+  const totalPhotos=records.reduce((s,r)=>s+(r.photos||[]).length,0);
+  const cases=new Set(records.map(r=>r.caseNum)).size;
+  const invs=new Set(records.map(r=>r.invName)).size;
+  document.getElementById('stat-total').textContent=records.length;
+  document.getElementById('stat-photos').textContent=totalPhotos;
+  document.getElementById('stat-cases').textContent=cases;
+  document.getElementById('stat-inv').textContent=invs;
+  const byDept={};records.forEach(r=>{const d=r.invDept||'Тодорхойгүй';byDept[d]=(byDept[d]||0)+1});
+  const byInv={};records.forEach(r=>{const n=r.invName||'—';byInv[n]=(byInv[n]||0)+1});
+  document.getElementById('stats-detail').innerHTML=`
+    <div class="card"><div class="card-title"><div class="card-title-icon">&#128202;</div>Алба бүрт</div>
+      ${Object.entries(byDept).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--border)">
+          <span style="font-size:13px">${k}</span><span class="badge badge-blue">${v}</span>
+        </div>`).join('')}
+    </div>
+    <div class="card"><div class="card-title"><div class="card-title-icon" style="background:#1A3A6B">&#128100;</div>Мөрдөгч бүрт</div>
+      ${Object.entries(byInv).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--border)">
+          <span style="font-size:13px">${k}</span><span class="badge badge-gold">${v}</span>
+        </div>`).join('')}
+    </div>`;
+}
+
+function exportJSON(){
+  const exp=records.map(r=>({...r,photos:r.photos?r.photos.length+' зураг':0}));
+  const blob=new Blob([JSON.stringify(exp,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`emb_${new Date().toISOString().slice(0,10)}.json`;a.click();
+  showToast('JSON татагдлаа');
+}
+
+function exportXLSX(){
+  if(!window.XLSX){showToast('Уншиж байна, дахин дарна уу...');return}
+  const wb=XLSX.utils.book_new();
+
+  // === Үндсэн жагсаалт sheet ===
+  const mainCols=['№','Хэргийн дугаар','Зүйл, хэсэг','Хэргийн агуулга','Мөрдөгчийн нэр','Цол, албан тушаал','Хариуцсан алба','Утас','Эд мөрийн баримтын тодорхойлолт','Серийн дугаар','Тэмдэглэл','Зурагны тоо','Шилжүүлэлтийн төрөл','Шилжүүлсэн огноо','Шилжүүлэлтийн тэмдэглэл','Бүртгэсэн огноо'];
+  const mainRows=records.map((r,i)=>[
+    i+1, r.caseNum||'', r.article||'', r.summary||'',
+    r.invName||'', r.invRank||'', r.invDept||'', r.invPhone||'',
+    r.desc||'', r.serial||'', r.notes||'',
+    (r.photos||[]).length,
+    r.transfer||'', r.transferDate||'', r.transferNote||'',
+    new Date(r.createdAt).toLocaleString('mn-MN')
+  ]);
+  const ws1=XLSX.utils.aoa_to_sheet([mainCols,...mainRows]);
+
+  // Багана өргөн
+  ws1['!cols']=[{wch:4},{wch:18},{wch:28},{wch:35},{wch:18},{wch:20},{wch:22},{wch:12},{wch:35},{wch:16},{wch:25},{wch:8},{wch:28},{wch:14},{wch:25},{wch:20}];
+
+  // Гарчгийн мөрийн өнгө
+  mainCols.forEach((_,i)=>{
+    const cell=XLSX.utils.encode_cell({r:0,c:i});
+    if(!ws1[cell])return;
+    ws1[cell].s={fill:{fgColor:{rgb:'0F1F3D'}},font:{color:{rgb:'FFFFFF'},bold:true},alignment:{horizontal:'center',wrapText:true}};
+  });
+
+  // Өгөгдлийн мөрүүдийн өнгө ба wrap
+  mainRows.forEach((_,ri)=>{
+    mainCols.forEach((__,ci)=>{
+      const cell=XLSX.utils.encode_cell({r:ri+1,c:ci});
+      if(!ws1[cell])return;
+      const isAlt=ri%2===0;
+      ws1[cell].s={fill:{fgColor:{rgb:isAlt?'EAF2FB':'FFFFFF'}},alignment:{wrapText:true,vertical:'top'}};
+    });
+  });
+
+  // === Шилжүүлэлтийн тайлан sheet ===
+  const tMap={};
+  records.forEach(r=>{const t=r.transfer||'Шилжүүлээгүй';tMap[t]=(tMap[t]||0)+1});
+  const tCols=['Шилжүүлэлтийн төрөл','Тоо','Хувь (%)'];
+  const total=records.length||1;
+  const tRows=Object.entries(tMap).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v,+(v/total*100).toFixed(1)]);
+  const ws2=XLSX.utils.aoa_to_sheet([tCols,...tRows]);
+  ws2['!cols']=[{wch:32},{wch:8},{wch:10}];
+  tCols.forEach((_,i)=>{
+    const cell=XLSX.utils.encode_cell({r:0,c:i});
+    if(!ws2[cell])return;
+    ws2[cell].s={fill:{fgColor:{rgb:'1A3A6B'}},font:{color:{rgb:'FFFFFF'},bold:true},alignment:{horizontal:'center'}};
+  });
+
+  // === Алба бүрт тайлан sheet ===
+  const dMap={};
+  records.forEach(r=>{const d=r.invDept||'Тодорхойгүй';dMap[d]=(dMap[d]||0)+1});
+  const dCols=['Хариуцсан алба','Хэргийн тоо'];
+  const dRows=Object.entries(dMap).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v]);
+  const ws3=XLSX.utils.aoa_to_sheet([dCols,...dRows]);
+  ws3['!cols']=[{wch:30},{wch:12}];
+  dCols.forEach((_,i)=>{
+    const cell=XLSX.utils.encode_cell({r:0,c:i});
+    if(!ws3[cell])return;
+    ws3[cell].s={fill:{fgColor:{rgb:'1D9E75'}},font:{color:{rgb:'FFFFFF'},bold:true},alignment:{horizontal:'center'}};
+  });
+
+  XLSX.utils.book_append_sheet(wb,ws1,'Бүртгэлийн жагсаалт');
+  XLSX.utils.book_append_sheet(wb,ws2,'Шилжүүлэлтийн тайлан');
+  XLSX.utils.book_append_sheet(wb,ws3,'Алба бүрт тайлан');
+
+  const fname=`эд_морийн_баримт_${new Date().toISOString().slice(0,10)}.xlsx`;
+  XLSX.writeFile(wb,fname);
+  showToast('Excel татагдлаа ✓');
+}
+
+
+const TRANSFER_TYPES=['Шүүхэд шилжүүлсэн','Прокурорын зөвшөөрлөөр устгасан','Оролцогчид өгсөн','Бусад байгууллагад шилжүүлсэн'];
+const TRANSFER_BADGES={'Шүүхэд шилжүүлсэн':'badge-green','Прокурорын зөвшөөрлөөр устгасан':'badge-red','Оролцогчид өгсөн':'badge-blue','Бусад байгууллагад шилжүүлсэн':'badge-purple'};
+function transferBadgeClass(t){return TRANSFER_BADGES[t]||'badge-gray'}
+
+let transferTargetId=null, selectedTransfer=null;
+
+function openTransferModal(id){
+  const r=records.find(x=>x.id===id);if(!r)return;
+  transferTargetId=id;
+  selectedTransfer=r.transfer||null;
+  document.getElementById('modal-case-num').textContent='Хэрэг №: '+r.caseNum;
+  document.getElementById('transfer-note').value=r.transferNote||'';
+  TRANSFER_TYPES.forEach((_,i)=>{
+    const el=document.getElementById('opt-'+i);
+    if(el) el.classList.toggle('selected', TRANSFER_TYPES[i]===selectedTransfer);
+  });
+  document.getElementById('transfer-modal').style.display='block';
+}
+function closeTransferModal(){document.getElementById('transfer-modal').style.display='none';transferTargetId=null;selectedTransfer=null}
+function selectTransfer(type){
+  selectedTransfer=type;
+  TRANSFER_TYPES.forEach((t,i)=>{
+    const el=document.getElementById('opt-'+i);
+    if(el) el.classList.toggle('selected',t===type);
+  });
+}
+function saveTransfer(){
+  if(!selectedTransfer){showToast('Шилжүүлэлтийн төрөл сонгоно уу');return}
+  const idx=records.findIndex(r=>r.id===transferTargetId);
+  if(idx<0)return;
+  records[idx].transfer=selectedTransfer;
+  records[idx].transferDate=new Date().toLocaleDateString('mn-MN');
+  records[idx].transferNote=document.getElementById('transfer-note').value;
+  save();
+  closeTransferModal();
+  showDetail(transferTargetId);
+  showToast('Шилжүүлэлт хадгалагдлаа ✓');
+}
+
+function openLightbox(src){document.getElementById('lightbox-img').src=src;document.getElementById('lightbox').classList.add('open')}
+function closeLightbox(){document.getElementById('lightbox').classList.remove('open')}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+
+const manifest={name:'Эд Мөрийн Баримт',short_name:'ЭМБ',start_url:'.',display:'standalone',background_color:'#0F1F3D',theme_color:'#0F1F3D'};
+const mb=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
+document.getElementById('manifest-link').href=URL.createObjectURL(mb);
+
+renderPhotoGrid();renderList();updateCount();updateStorageMeter();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</body>
+</html>
